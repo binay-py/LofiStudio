@@ -1,0 +1,6 @@
+﻿# secrets and customer data: never commit
+.env
+licenses.json
+licenses.json.tmp
+
+node_modules/

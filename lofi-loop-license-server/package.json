@@ -1,0 +1,14 @@
+{
+  "name": "lofi-loop-license-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Issues and checks Lofi Loop Studio pro keys for Stripe Checkout payments.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
