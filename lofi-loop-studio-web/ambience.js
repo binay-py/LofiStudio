@@ -7,7 +7,7 @@ function makeAmbience(layers, level, sr, secs) {
   const n = Math.round(sr * secs), L = new Float32Array(n), R = new Float32Array(n), TAU = 2 * Math.PI;
   const on = k => Array.isArray(layers) ? (layers.includes(k) ? 1 : 0) : Math.max(0, +layers[k] || 0);
   let seed = 12345; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296;
-  const gain = [0, .5, 1, 1.6][level] || 1;
+  const gain = [0, .5, 1, 2][level] || 1;      // low, medium, high: 6 dB apart
   const per = k => secs / Math.max(1, Math.round(secs / k));      // a slow cycle of about k seconds that fits the block a whole number of times
   const rain = on("rain"), thunder = on("thunder"), vinyl = on("vinyl"), fire = on("fire"), ocean = on("ocean"), wind = on("wind"), night = on("night"), brown = on("brown"), hiss = on("hiss");
   const pRain1 = per(42.333), pRain2 = per(127), pFire1 = per(3.4), pFire2 = per(25), pOc1 = per(9), pOc2 = per(11.5), pW1 = per(13), pW2 = per(31), pW3 = per(21);
@@ -18,7 +18,7 @@ function makeAmbience(layers, level, sr, secs) {
     if (rain) {      // filtered noise with slow swells and single drops
       const w = rnd() * 2 - 1; lp1 += (w - lp1) * .35; hp = lp1 - hpPrev; hpPrev += hp * .02;
       const sw = .75 + .25 * Math.sin(TAU * t / pRain1) * Math.sin(TAU * t / pRain2);
-      let v = hp * .045 * sw; if (rnd() < .0006) v += (rnd() - .5) * .05; a += v * rain; b += (v * .9 + (rnd() - .5) * .004 * sw) * rain;
+      let v = hp * .07 * sw; if (rnd() < .0006) v += (rnd() - .5) * .08; a += v * rain; b += (v * .9 + (rnd() - .5) * .006 * sw) * rain;
     }
     if (vinyl) {     // quiet hiss plus sparse crackles
       lpR += ((rnd() * 2 - 1) - lpR) * .08; let v = lpR * .012;

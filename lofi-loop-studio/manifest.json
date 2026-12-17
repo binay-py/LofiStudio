@@ -23,7 +23,7 @@
     "storage"
   ],
   "host_permissions": [
-    "https://YOUR-SERVER.example.com/*"
+    "https://lofi-loop-license.bhandariatt.workers.dev/*"
   ],
   "short_name": "Lofi Loop Studio",
   "content_security_policy": {

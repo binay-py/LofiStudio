@@ -92,10 +92,17 @@ function findLoops(tr){
 function renderTracks(){
   const tb=$("tracks");
   if(!tracks.length){tb.innerHTML='<tr><td colspan="5" class="empty">no tracks yet. add mp3 or wav files above, or make a beat.</td></tr>';updatePlan();return}
+  // each row is two lines: what the track is, then its tempo, take and loop in small print. a made beat's name carries its tempo and take after " · "
+  const many=tracks.length>1,mv=(i,d,ok)=>many?`<button class="x" data-mv="${d}" data-at="${i}" aria-label="move ${d<0?"up":"down"}" title="move ${d<0?"up":"down"} in the mix"${ok?"":" disabled"}>${d<0?"↑":"↓"}</button>`:"";
   tb.innerHTML=tracks.map((t,i)=>{const c=t.cands?.[t.sel];
     const fresh=!t.seen;t.seen=true;
-    return `<tr class="${i===cur?"sel":""}${t.info?"":" busy"}${fresh?" new":""}" data-i="${i}"><td>${i+1}</td><td style="overflow-wrap:anywhere">${esc(t.name)}</td><td>${t.info?t.info.bpm.toFixed(1):"…"}</td><td>${c?fmt(c.s)+" to "+fmt(c.e)+" ("+c.bars+" bars)":t.info?"no loop, plays once":"analyzing…"}</td><td><button class="x" data-rm="${i}" aria-label="remove">✕</button></td></tr>`}).join("");
-  tb.querySelectorAll("tr[data-i]").forEach(r=>r.onclick=e=>{if(e.target.dataset.rm!==undefined)return;select(+r.dataset.i)});
+    const [head,...rest]=t.made?t.name.split(" · "):[t.name],sub=[...(t.made?rest:t.info?[Math.round(t.info.bpm)+" bpm"]:[]),c?c.bars+" bar loop":t.info?"no loop, plays once":"analyzing…"].join(" · ");
+    return `<tr class="${i===cur?"sel":""}${t.info?"":" busy"}${fresh?" new":""}" data-i="${i}" tabindex="0"${i===cur?" aria-current=\"true\"":""}><td>${i+1}</td><td title="${esc(t.name)}"><span class="tn">${esc(head)}</span><span class="ts">${esc(sub)}</span></td><td>${t.info?t.info.bpm.toFixed(1):"…"}</td><td>${c?fmt(c.s)+" to "+fmt(c.e)+" ("+c.bars+" bars)":t.info?"no loop, plays once":"analyzing…"}</td><td>${mv(i,-1,i>0)}${mv(i,1,i<tracks.length-1)}<button class="x" data-rm="${i}" aria-label="remove">✕</button></td></tr>`}).join("");
+  tb.querySelectorAll("tr[data-i]").forEach(r=>r.onclick=e=>{if(e.target.closest("button"))return;select(+r.dataset.i)});
+  // the arrows swap a track with its neighbour. the tape order is the mix order, and the track on screen stays the same one
+  tb.querySelectorAll("[data-mv]").forEach(b=>b.onclick=()=>{const i=+b.dataset.at,d=+b.dataset.mv,j=i+d,on=tracks[cur];if(j<0||j>=tracks.length)return;
+    [tracks[i],tracks[j]]=[tracks[j],tracks[i]];cur=tracks.indexOf(on);renderTracks();
+    const again=tb.querySelector(`[data-at="${j}"][data-mv="${d}"]`);(again&&!again.disabled?again:tb.querySelector(`tr[data-i="${j}"]`))?.focus()});
   tb.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{const t=tracks[+b.dataset.rm];
     const go=()=>{const i=tracks.indexOf(t);if(i<0)return;stop();tracks.splice(i,1);if(cur>=tracks.length)cur=tracks.length-1;select(cur)};
     if(still)return go();b.closest("tr").classList.add("out");setTimeout(go,170)});
@@ -125,7 +132,7 @@ function countTo(el,to,dec,run){
 function renderLoops(){
   const t=T(),tb=$("tb");if(!t)return;
   if(!t.cands.length)tb.innerHTML='<tr><td colspan="5">no clean loop at this length. try a shorter loop length.</td></tr>';
-  else tb.innerHTML=t.cands.map((c,i)=>`<tr class="${i===t.sel?"sel":""}" data-i="${i}"><td>${i+1}</td><td>${fmt(c.s)}</td><td>${fmt(c.e)}</td><td>${c.bars}</td><td><span class="meter"><i style="width:${c.pct}%"></i></span>${c.pct}%</td></tr>`).join("");
+  else tb.innerHTML=t.cands.map((c,i)=>`<tr class="${i===t.sel?"sel":""}" data-i="${i}" tabindex="0"${i===t.sel?" aria-current=\"true\"":""}><td>${i+1}</td><td>${fmt(c.s)}</td><td>${fmt(c.e)}</td><td>${c.bars}</td><td><span class="meter"><i style="width:${c.pct}%"></i></span>${c.pct}%</td></tr>`).join("");
   tb.querySelectorAll("tr[data-i]").forEach(r=>r.onclick=()=>{t.sel=+r.dataset.i;renderLoops();renderTracks();if(src)play()});
   draw();
 }
@@ -198,6 +205,8 @@ function play(){
 }
 $("play").onclick=play;$("stop").onclick=stop;
 // space bar starts / stops the preview, unless a control has the keyboard
+// tape and loop rows also answer to Enter and Space, and keep the focus when their list is redrawn
+for(const id of ["tracks","tb"])$(id).addEventListener("keydown",e=>{const r=e.target;if(r.tagName!=="TR"||r.dataset.i===undefined||(e.key!=="Enter"&&e.key!==" "))return;e.preventDefault();e.stopPropagation();const i=r.dataset.i;r.click();$(id).querySelector("tr[data-i=\""+i+"\"]")?.focus()});
 document.addEventListener("keydown",e=>{if(e.code!=="Space"||/^(INPUT|SELECT|TEXTAREA|BUTTON|A|LABEL)$/.test(e.target.tagName))return;e.preventDefault();src?stop():play()});
 // a button clicked with the mouse lets go of focus, so a later space bar press can't press it again by accident
 // (keyboard users keep focus as usual: their clicks report detail 0)
@@ -270,7 +279,7 @@ function updatePlan(){
   const p=plan();if(!p.length){$("plan").textContent="add at least one track";$("build").disabled=true;return}
   $("build").disabled=!!worker;const o=opt();
   const tot=(p.reduce((a,x)=>a+x.len,0)-Math.max(0,p.length-1)*o.txf*44100)/44100,kb=limKbps(),f=fmtOut();
-  $("plan").textContent=`${f.toUpperCase()} · ${nTracks(p.length)} · final length ${fmtShort(tot)} · about ${Math.round(tot*(kb+vidKbps())/8/1024)} MB · `+(windSec(tot)?`winds down over the last ${Math.round(windSec(tot)/60)} min · `:"")+
+  $("plan").textContent=`${f.toUpperCase()} · ${nTracks(p.length)} · final length ${fmtShort(tot)} · about ${Math.round(tot*(kb+vidKbps())*1000/8/1048576)} MB · `+(windSec(tot)?`winds down over the last ${Math.round(windSec(tot)/60)} min · `:"")+
     p.map((x,i)=>`#${i+1} ${x.reps?"loop x"+x.reps+(x.loops>1?" across "+x.loops+" loop points":""):"once"}`).join(", ")+(pro?"":freeNote());
   if($("plan").textContent!==planShown){planShown=$("plan").textContent;kick($("plan"),"chg",520)}      // the summary line flashes when it changes
 }
@@ -445,11 +454,11 @@ const buyReady=!/REPLACE_ME/.test(BUY_URL);      // false until BUY_URL above is
 const GOOGLE_CLIENT_ID="638904936916-p57bpaoae7h75sn7ui9m3mtnutoidtru.apps.googleusercontent.com";
 // where the license server runs, no trailing slash. keep host_permissions in manifest.json in step.
 // when the website is opened on this computer (localhost) it talks to a license server running here too, so sign-in can be tried before going live
-const LICENSE_API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?"http://localhost:8787":"https://YOUR-SERVER.example.com";
+const LICENSE_API=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)?"http://localhost:8787":"https://lofi-loop-license.bhandariatt.workers.dev";
 const api=(path,body)=>fetch(LICENSE_API+"/api/"+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
 const FREE={hours:.5,tracks:1,kbps:128};
 // TEMPORARY, REMOVE BEFORE RELEASE: this key unlocks pro without asking the license server. set to "" to switch it off.
-const DEV_KEY="LOFI-DEV-7Q2K-M9XP-UNLOCK";
+const DEV_KEY="";
 let pro=false,me=null,acctPro=false;      // me = the signed-in account (website), acctPro = pro comes from that account
 const limHours=()=>pro?+$("hours").value:Math.min(+$("hours").value,FREE.hours);
 const limKbps=()=>pro?+$("kbps").value:FREE.kbps;

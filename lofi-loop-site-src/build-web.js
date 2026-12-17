@@ -20,6 +20,8 @@ const swap = (a, b) => { if (!html.includes(a)) throw new Error("not found in ap
 swap("<title>Lofi Loop Studio</title>", `<title>Lofi Loop Studio: the studio</title>
 <meta name="description" content="Make a lofi beat or add your own track, pick a seamless loop and bounce it to a 1, 3 or 10 hour MP3 or MP4. Runs in your browser.">`);
 swap("<h1>Lofi Loop Studio</h1>", '<h1><a href="index.html" style="color:inherit;text-decoration:none" title="Back to the front page">Lofi Loop Studio</a></h1>');
+// analytics goes into the website only: an extension page must not load remote scripts
+swap("<meta charset=\"utf-8\">", "<meta charset=\"utf-8\">\n<script async src=\"https://www.googletagmanager.com/gtag/js?id=G-XW1XNNBCP1\"></script>\n<script>\n  window.dataLayer = window.dataLayer || [];\n  function gtag(){dataLayer.push(arguments);}\n  gtag('js', new Date());\n  gtag('config', 'G-XW1XNNBCP1', { page_location: location.origin + location.pathname });\n</script>");
 fs.writeFileSync(path.join(dst, "studio.html"), html);
 
 // the front page, with its settings (buy link, license server, google client id) taken from the studio's app.js

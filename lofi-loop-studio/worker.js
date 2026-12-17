@@ -125,6 +125,9 @@ onmessage = async e => {
 
   // ambience: one 127 s block (a length that never lines up with the music), made once and reused. amb is a mix like { rain: 1, vinyl: .5 }, or null
   const AN = sr * 127, A = amb ? makeAmbience(amb, ambLvl, sr, 127) : null;
+  // with ambience on, the whole mix is turned down just enough that music and ambience together can't clip
+  let ambPeak = 0; if (A) for (let i = 0; i < AN - sr; i += 3) { const v = Math.max(Math.abs(A.L[i]), Math.abs(A.R[i])); if (v > ambPeak) ambPeak = v; }
+  const HEAD = Math.min(1, 1 / (.9 + ambPeak));
   function ambience(g, mL, mR, n) { for (let i = 0; i < n; i++) { const j = (g + i) % (AN - sr); mL[i] += A.L[j]; mR[i] += A.R[j]; } }
 
   let enc;
@@ -142,13 +145,13 @@ onmessage = async e => {
     if (A) ambience(g, mL, mR, n);
     if (WD && total - g - n < WD) wdA = 1 - Math.exp(-2 * Math.PI * 18000 * Math.pow(500 / 18000, Math.max(0, Math.min(1, 1 - (total - g) / WD))) / sr);
     for (let i = 0; i < n; i++) {
-      const pos = g + i; let k = 1;
+      const pos = g + i; let k = HEAD;
       if (WD && total - pos <= WD) {
         if (!wdOn) { wdOn = true; wdL = mL[i]; wdR = mR[i]; }
-        wdL += (mL[i] - wdL) * wdA; wdR += (mR[i] - wdR) * wdA; mL[i] = wdL; mR[i] = wdR; k = 1 - .6 * (1 - (total - pos) / WD);
+        wdL += (mL[i] - wdL) * wdA; wdR += (mR[i] - wdR) * wdA; mL[i] = wdL; mR[i] = wdR; k = HEAD * (1 - .6 * (1 - (total - pos) / WD));
       }
-      if (pos < fin * sr) k *= pos / (fin * sr);
-      const left = total - pos; if (left < fout * sr) k = Math.min(k, left / (fout * sr));
+      if (pos < fin * sr) { const x = pos / (fin * sr); k *= x * x; }
+      const left = total - pos; if (left < fout * sr) { const x = left / (fout * sr); k = Math.min(k, HEAD * x * x); }
       let l = mL[i] * k, r = mR[i] * k; l = l > 1 ? 1 : l < -1 ? -1 : l; r = r > 1 ? 1 : r < -1 ? -1 : r;
       F32L[i] = l; F32R[i] = r;
     }

@@ -2,13 +2,24 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XW1XNNBCP1"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-XW1XNNBCP1');
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lofi Loop Studio: make a lofi beat and loop it for hours</title>
 <meta name="description" content="Make a lofi beat in your browser or drop in a track you already have. Lofi Loop Studio finds a loop that repeats without a click and bounces it into a 1, 3 or 10 hour MP3 or YouTube-ready video. Free to use, nothing is uploaded.">
 <meta property="og:title" content="Lofi Loop Studio: make a lofi beat and loop it for hours">
 <meta property="og:description" content="A lofi beat maker, loop finder and long-mix bouncer that runs in your browser. Export MP3 or MP4 for YouTube.">
 <meta property="og:type" content="website">
+<meta name="theme-color" content="#d8d7d1">
 <link rel="icon" href="icon48.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75,500;75,700;100,400;100,600&family=JetBrains+Mono:wght@400;600&display=swap">
 <style>
 /* the front page is the studio's front panel carried on: same plastic, same printed ink, same amber screen.
@@ -132,7 +143,7 @@ footer .mark{color:var(--scr-fg);font-size:22px;display:inline-flex;align-items:
 .f-brand p{margin:14px 0 22px;max-width:40ch;color:#c8c0a8;line-height:1.55}
 .f-cta{background:var(--scr-fg);color:var(--lcd);border-color:#000;box-shadow:0 2px 0 #000}
 .f-col{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
-.f-col h4{margin:0 0 4px;font:600 13px var(--f-label);color:var(--scr-dim);letter-spacing:.02em}
+.f-col h3{font-stretch:100%;margin:0 0 4px;font:600 13px var(--f-label);color:var(--scr-dim);letter-spacing:.02em}
 footer .f-col a,.f-link{color:var(--fg);text-decoration:none;border:0;background:linear-gradient(var(--scr-fg),var(--scr-fg)) left bottom/0 1px no-repeat;padding:0 0 2px;font:inherit;cursor:pointer;transition:background-size .2s ease,color .2s}
 footer .f-col a:hover,.f-link:hover{background-size:100% 1px;color:var(--scr-fg)}
 .f-base{grid-column:1/-1;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px;padding-top:22px;border-top:1px solid rgba(244,236,216,.14);font-size:13px;color:#a9a48f}
@@ -234,14 +245,76 @@ footer .f-base a:hover{color:var(--fg)}
 .frame .res{position:absolute;right:10px;top:8px;z-index:1;font:11px var(--f-mono);color:#f4ecd8;background:rgba(0,0,0,.35);padding:2px 6px;border-radius:3px}
 .lockv{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#f6f5f1;border:1px solid #a9a79e}
 .lockv svg{width:24px;height:24px}
+/* ---------- easier to read, reach and use ---------- */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.skip{position:absolute;left:12px;top:-60px;z-index:20;background:var(--key-dark);color:#f2f1ec;padding:10px 14px;border-radius:3px;font-size:15px}
+.skip:focus{top:10px}
+h1,h2,h3{text-wrap:balance}
+p,.faq summary{text-wrap:pretty}
+/* the ink focus ring cannot be seen on the dark glass, so it turns amber there */
+.dark-band :focus-visible,footer :focus-visible{outline-color:var(--scr-fg)}
+.faq summary:focus-visible{outline-offset:-2px}
+.mark{padding-block:4px}
+.top nav a{padding-block:4px 6px}
+.key,.navlink,.faq summary{touch-action:manipulation}
+/* the mark: the studio's record on repeat. it turns under the pointer */
+.logo{flex:none;width:32px;height:32px;overflow:visible;filter:drop-shadow(0 2px 0 #000)}
+.lg-tile{fill:var(--scr-fg);stroke:#000}
+.lg-ring{fill:none;stroke:var(--lcd);stroke-width:3.6;stroke-linecap:round}
+.lg-ink{fill:var(--lcd)}
+.lg-groove{fill:none;stroke:var(--lcd);stroke-width:1.2;opacity:.45}
+.lg-hole{fill:var(--scr-fg)}
+.lg-rec{transform-origin:24px 24.7px;animation:spin 2.4s linear infinite paused}
+@keyframes spin{to{transform:rotate(360deg)}}
+.top .mark{display:inline-flex;align-items:center;gap:10px}
+.mark:hover .lg-rec{animation-play-state:running}
+/* hero: each sentence of the headline keeps to its own line, and the facts strip runs the full width under both columns */
+.hero .wrap{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+.hero h1{font-size:clamp(40px,6vw,68px)}
+.hero h1 .ln{display:block}
+.hero .wrap+.wrap{display:block}
+@media (max-width:860px){.hero .wrap{grid-template-columns:1fr}}
+/* phones: the bar stays one row; the plans fit the screen with no sideways scroll and their keys sit side by side */
+@media (max-width:640px){
+  .top .wrap{gap:12px;flex-wrap:nowrap}
+  .top .mark{font-size:16px;white-space:nowrap;gap:8px}
+  .top .logo{width:28px;height:28px}
+  .top .key{font-size:11px}
+  .top .key{padding-inline:10px;white-space:nowrap}
+  .acct{order:0;width:auto;flex:none}
+}
+@media (max-width:380px){.top .wrap{gap:8px;padding-inline:14px}.top .mark{font-size:13px;letter-spacing:.02em;gap:6px}.top .logo{width:24px;height:24px}.top .key{padding-inline:8px;letter-spacing:.04em}}
+@media (max-width:560px){
+  .plans{overflow-x:visible}
+  .plans table{min-width:0;font-size:15px}
+  .plans th{font-size:19px;padding:0 8px 10px}
+  .plans th small{font-size:12px}
+  .plans td{padding:11px 8px}
+  .plans td:nth-child(n+2),.plans th:nth-child(n+2){width:29%}
+  .plans tfoot{display:table-caption;caption-side:bottom}
+  .plans tfoot tr{display:flex;gap:10px;padding-top:20px}
+  .plans tfoot td{padding:0;flex:1;width:auto!important;background:none;font-weight:400}
+  .plans tfoot td:first-child{display:none}
+  .plans tfoot .key{display:block;text-align:center;padding-inline:8px}
+}
+/* fingers: keys and links at least 44px tall */
+@media (pointer:coarse){
+  .key{padding-block:15px}
+  .top .key{padding-block:13px}
+  .navlink{padding-block:12px}
+  .f-col{gap:0}
+  .f-col h3{margin-bottom:6px}
+  footer .f-col a,.f-link{padding-block:11px}
+}
 @media (prefers-reduced-motion:reduce){.bezel{transform:none}.js .reveal{opacity:1;transform:none}.js .steps li::after{width:100%}*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 
+<a class="skip" href="#main">Skip to the page</a>
 <header class="top">
   <div class="wrap">
-    <a class="mark" href="index.html">Lofi Loop Studio</a>
+    <a class="mark" href="index.html"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect class="lg-tile" x="1" y="1" width="46" height="46" rx="11"/><g class="lg-rec"><g transform="translate(2.4 3.1) scale(.9)"><path class="lg-ring" d="M38.72 15.5A17 17 0 1 1 20.47 7.37"/><path class="lg-ink" d="M27.2 5.9L19.2 1.9 21.6 12.9Z"/><circle class="lg-groove" cx="24" cy="24" r="11.2"/><circle class="lg-ink" cx="24" cy="24" r="7"/><circle class="lg-hole" cx="24" cy="24" r="2"/></g></g></svg>Lofi Loop Studio</a>
     <nav aria-label="Sections">
       <a href="#how">How it works</a>
       <a href="#what">What it does</a>
@@ -249,8 +322,7 @@ footer .f-base a:hover{color:var(--fg)}
       <a href="#questions">Questions</a>
     </nav>
     <div class="acct">
-      <button class="navlink" id="lSignIn">Sign in</button>
-      
+      <button class="navlink" id="lSignIn" type="button">Sign in</button>
     </div>
     <a class="key dark" href="studio.html">Open the studio</a>
     <span class="who pf" id="lWho" hidden><button class="pf-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="your account"><span class="pf-av"></span><span class="pf-tag" hidden>pro</span></button><div class="pf-menu" role="menu" hidden><div class="pf-head"><span class="pf-av"></span><div class="pf-id"><b class="pf-name"></b><span class="pf-mail" id="lEmail"></span></div></div><div class="pf-plan"></div><div class="pf-list"><button class="pf-item pf-getpro" type="button" role="menuitem">Get pro</button><a class="pf-item" href="studio.html" role="menuitem">Open the studio</a><button class="pf-item pf-out" id="lSignOut" type="button" role="menuitem">Sign out</button></div></div></span>
@@ -258,7 +330,7 @@ footer .f-base a:hover{color:var(--fg)}
 </header>
 
 
-<main>
+<main id="main">
   <section class="hero">
     <div class="wrap">
       <div>
@@ -271,18 +343,18 @@ footer .f-base a:hover{color:var(--fg)}
         <p class="fine">Free to use. No account, no install.</p>
       </div>
 
-      <div class="unit" aria-label="Try the beat maker">
+      <div class="unit" role="group" aria-label="Try the beat maker">
         <div class="lcd">
-          <div class="name idle" id="dName">press make a beat</div>
+          <div class="name idle" id="dName" role="status">press make a beat</div>
           <div class="stats">
             <div><b id="dBpm">--</b>bpm</div>
             <div><b id="dBars">--</b>bar loop</div>
           </div>
-          <canvas id="dWave" width="1200" height="240" aria-label="waveform of the beat, with the looping part highlighted"></canvas>
+          <canvas id="dWave" width="1200" height="240" role="img" aria-label="waveform of the beat, with the looping part highlighted"></canvas>
         </div>
         <div class="keys">
-          <button class="key rec" id="dGo">Make a beat</button>
-          <button class="key" id="dStop" disabled>Stop</button>
+          <button class="key rec" id="dGo" type="button">Make a beat</button>
+          <button class="key" id="dStop" type="button" disabled>Stop</button>
           <span class="hint" id="dHint">This is the real beat maker. Sound on.</span>
         </div>
       </div>
@@ -313,7 +385,7 @@ footer .f-base a:hover{color:var(--fg)}
       <h2>The whole studio, in one tab</h2>
       <p class="lede">Make the beat on the left, pick the loop on the screen, bounce hours of it underneath. Nothing to install.</p>
       <figure class="shot">
-        <div class="bezel"><img src="studio-preview.jpg" width="1320" height="830" alt="The Lofi Loop Studio: a beat maker on the left, the waveform of a dreamy beat at 76 bpm with an 8 bar loop highlighted, and the list of loop points" loading="lazy"></div>
+        <div class="bezel"><img src="studio-preview.jpg" width="1320" height="830" alt="The Lofi Loop Studio: a beat maker on the left, the waveform of a beat at 78 bpm with an 8 bar loop highlighted, and the list of loop points" loading="lazy"></div>
         <figcaption><span><b>Make a beat</b> tempo, mood, drums, keys</span><span><b>Pick the loop</b> lined up to the sample</span><span><b>Bounce</b> 30 minutes to 10 hours</span></figcaption>
       </figure>
       <a class="key amber" href="studio.html">Open the studio</a>
@@ -346,7 +418,7 @@ footer .f-base a:hover{color:var(--fg)}
           <ul class="chips"><li>rain</li><li>storm</li><li>fireplace</li><li>rainy cabin</li><li>ocean</li><li>wind</li><li>night crickets</li><li>campfire</li><li>vinyl</li><li>rain + vinyl</li><li>brown noise</li><li>tape hiss</li><li>old tape</li></ul>
         </article>
         <article class="card c-video">
-          <div class="vis frame" aria-hidden="true"><span class="ttl">floating in the clouds</span><span class="res">1920 x 1080</span></div>
+          <div class="vis frame" aria-hidden="true"><span class="ttl">floating in the clouds</span><span class="res">1920 × 1080</span></div>
           <h3>Video for YouTube</h3>
           <p>MP4 with your cover image and an optional title, ready to upload.</p>
         </article>
@@ -365,6 +437,7 @@ footer .f-base a:hover{color:var(--fg)}
       <p class="lede">Everything you need to make a beat, find its loop and bounce a half hour mix is free. Pro removes the limits.</p>
       <div class="plans">
         <table>
+          <caption class="sr">What free and pro include</caption>
           <thead>
             <tr><td></td><th scope="col">Free<small>No account, no card</small></th><th scope="col">Pro<small>Pay once, no subscription</small></th></tr>
           </thead>
@@ -395,7 +468,7 @@ footer .f-base a:hover{color:var(--fg)}
         <details><summary>Is it really free?</summary><p>Yes. Making beats, finding loops and exporting MP3s are free, with no account and no card. The free version keeps one track on the tape and bounces mixes up to 30 minutes at 128 kbps. Pro removes those limits and adds MP4 video, ambience and loop rotation.</p></details>
         <details><summary>How do I get pro?</summary><p>Press Get pro in the studio and pay once with Stripe. There is no subscription. Pro unlocks as soon as the payment goes through, with nothing to copy or paste. You also get a license key to keep, in case you ever need to restore pro.</p></details>
         <details><summary>Do I need an account?</summary><p>No. Everything works without one, including buying pro. An account is optional: sign in with Google or with an email and password, and pro is saved to it, so it works on any browser you sign in to.</p></details>
-        <details><summary>Can I use pro on another computer?</summary><p>Yes. If you are signed in, sign in on the other computer and pro is there. Without an account, pro is tied to one browser at a time: press "remove key" in the studio on the old one, then enter your key on the new one.</p></details>
+        <details><summary>Can I use pro on another computer?</summary><p>Yes. If you are signed in, sign in on the other computer and pro is there. Without an account, pro is tied to one browser at a time: press “remove key” in the studio on the old one, then enter your key on the new one.</p></details>
         <details><summary>Are my tracks uploaded anywhere?</summary><p>No. Your audio is read, analysed and encoded by your own browser and never leaves your computer. The only things sent over the internet are your sign-in details, if you sign in, and your pro key when it is checked.</p></details>
         <details><summary>Can I upload the beats I make to YouTube?</summary><p>The beat maker uses no samples or recordings; every sound is generated on your computer. For tracks you add yourself, you need the rights to use them.</p></details>
         <details><summary>How long does a long mix take to make?</summary><p>A 3 hour MP3 takes a few minutes on a typical laptop. Keep the tab open while it encodes; you can do other things in other tabs.</p></details>
@@ -418,19 +491,19 @@ footer .f-base a:hover{color:var(--fg)}
 <footer>
   <div class="wrap foot">
     <div class="f-brand">
-      <a class="mark" href="index.html">Lofi Loop Studio <i class="f-eq" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i></a>
+      <a class="mark" href="index.html"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect class="lg-tile" x="1" y="1" width="46" height="46" rx="11"/><g class="lg-rec"><g transform="translate(2.4 3.1) scale(.9)"><path class="lg-ring" d="M38.72 15.5A17 17 0 1 1 20.47 7.37"/><path class="lg-ink" d="M27.2 5.9L19.2 1.9 21.6 12.9Z"/><circle class="lg-groove" cx="24" cy="24" r="11.2"/><circle class="lg-ink" cx="24" cy="24" r="7"/><circle class="lg-hole" cx="24" cy="24" r="2"/></g></g></svg>Lofi Loop Studio <i class="f-eq" aria-hidden="true"><b></b><b></b><b></b><b></b><b></b></i></a>
       <p>Make a lofi beat or bring your own, loop it without a click, and bounce hours of it for YouTube. All in your browser.</p>
       <a class="key f-cta" href="studio.html">Open the studio</a>
     </div>
     <nav class="f-col" aria-label="Product">
-      <h4>Product</h4>
+      <h3>Product</h3>
       <a href="studio.html">Studio</a>
       <a href="#how">How it works</a>
       <a href="#what">What it does</a>
       <a href="#pricing">Pricing</a>
     </nav>
     <nav class="f-col" aria-label="Help and account">
-      <h4>Help</h4>
+      <h3>Help</h3>
       <a href="#questions">Questions</a>
       <a class="getpro" href="studio.html#license">Get pro</a>
       <button class="f-link" id="fSignIn" type="button">Sign in</button>

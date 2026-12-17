@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lofi Loop Studio</title>
+<meta name="theme-color" content="#d8d7d1">
 <link rel="icon" href="icon48.png">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75,500;75,700;100,400;100,600&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -12,7 +13,7 @@
 :root{
   --body:#d8d7d1;      /* panel plastic */
   --print:#26251f;     /* printed labels */
-  --print-2:#6b695f;
+  --print-2:#5f5d54;
   --rule:#b5b3aa;
   --key:#ecebe6;       /* key caps */
   --key-dark:#2e2d29;
@@ -53,9 +54,13 @@ html,body{margin:0;background:var(--body);color:var(--print);font:14px/1.45 var(
 #tracks tr{cursor:pointer;border-bottom:1px solid var(--rule)}
 #tracks td{padding:9px 4px;vertical-align:top;font-size:13px}
 #tracks td:nth-child(1){font:12px var(--f-mono);color:var(--print-2);width:36px;white-space:nowrap}
-#tracks td:nth-child(2){overflow-wrap:anywhere}
+#tracks td:nth-child(2){width:100%;max-width:0}
+#tracks .tn,#tracks .ts{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tracks .ts{font:11px var(--f-mono);color:var(--print-2);margin-top:3px}
+#tracks td:nth-child(5){white-space:nowrap;text-align:right;vertical-align:middle}
+#tracks .x:disabled{visibility:hidden}
 #tracks td:nth-child(3),#tracks td:nth-child(4){display:none}
-#tracks tr.sel td:nth-child(2){font-weight:600}
+#tracks tr.sel .tn{font-weight:600}
 #tracks tr.sel td:nth-child(1)::before{content:"▶ ";color:var(--print)}
 #tracks tr:hover{background:rgba(0,0,0,.04)}
 
@@ -347,12 +352,19 @@ body{min-height:100vh;background:radial-gradient(1100px 420px at 50% -120px,rgba
 .drop,.maker,.grp,.cover{box-shadow:inset 0 1px 0 rgba(255,255,255,.75),0 1px 2px rgba(38,37,31,.08)}
 .lcd{box-shadow:inset 0 0 0 1px #000,inset 0 2px 8px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.8),0 0 0 3px rgba(38,37,31,.08)}
 #tracks td.empty{width:auto;white-space:normal;font:12px var(--f-mono);color:var(--print-2)}
-/* header mark: a small cassette. its reels turn while a loop plays, a beat is being made or a mix encodes */
-.logo{align-self:center;display:inline-flex;gap:5px;padding:6px 7px;background:var(--key-dark);border-radius:4px;box-shadow:0 2px 0 #000}
-.logo i{width:13px;height:13px;border-radius:50%;border:2px solid var(--scr-fg);background:conic-gradient(var(--scr-fg) 0 36deg,transparent 36deg 120deg,var(--scr-fg) 120deg 156deg,transparent 156deg 240deg,var(--scr-fg) 240deg 276deg,transparent 276deg);animation:spin 2.2s linear infinite paused}
-.logo i+i{animation-duration:3.1s}
-.is-playing .logo i,.is-making .logo i,.is-busy .logo i{animation-play-state:running}
-.is-making .logo i,.is-busy .logo i{animation-duration:.9s}
+/* header mark: a record on repeat. the record's edge is the loop arrow; it turns while a loop plays, a beat is being made or a mix encodes */
+.logo{align-self:center;flex:none;width:38px;height:38px;overflow:visible;filter:drop-shadow(0 2px 0 #000)}
+.lg-tile{fill:var(--scr-fg);stroke:#000}
+.lg-ring{fill:none;stroke:var(--lcd);stroke-width:3.6;stroke-linecap:round}
+.lg-ink{fill:var(--lcd)}
+.lg-groove{fill:none;stroke:var(--lcd);stroke-width:1.2;opacity:.45}
+.lg-hole{fill:var(--scr-fg)}
+.lg-rec{transform-origin:24px 24.7px;animation:spin 2.4s linear infinite paused}
+.is-playing .lg-rec,.is-making .lg-rec,.is-busy .lg-rec{animation-play-state:running}
+.is-making .lg-rec,.is-busy .lg-rec{animation-duration:.9s}
+.brand{align-items:center;column-gap:16px}
+.brand h1{font-size:24px;line-height:1;letter-spacing:.03em}
+.brand>span{align-self:center;padding-top:3px}
 /* made for: six keys, the chosen one lit in the screen's colour */
 .uses{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .maker .use{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 6px;font-size:10px;letter-spacing:.07em;background:#f6f5f1}
@@ -431,14 +443,38 @@ body{min-height:100vh;background:radial-gradient(1100px 420px at 50% -120px,rgba
 .out:empty{display:none}
 .prog{opacity:.5;transition:opacity .3s}
 .prog.busy,.prog.done{opacity:1}
+/* ---------- easier to read, reach and use ---------- */
+/* small print: nothing under 10px, most of it 11; the dim words on the screen are lifted toward the screen colour so they read in every tint */
+.ctl label,.picks th,.mx,.ythead label,.ythead button,.x,.badge,.maker .use{font-size:11px}
+.maker .use{letter-spacing:.05em}
+.ctl label{letter-spacing:.06em}
+.grp .transport{column-gap:14px}
+.pro{font-size:10px}
+.lcd .stats,.thanks p.lbl{color:color-mix(in srgb,var(--scr-dim) 55%,var(--scr-fg))}
+/* the rotate switch's words are part of the switch */
+.ctl label.chk{font:13px var(--f-label);letter-spacing:0;text-transform:none;color:var(--print);cursor:pointer}
+#signIn{padding:8px 6px}
+/* tape and loop rows can be reached with Tab and picked with Enter or Space */
+#tracks tr:focus-visible,.picks tbody tr:focus-visible{outline:2px solid var(--print);outline-offset:-2px}
+.out a:focus-visible,.pro:focus-visible{outline:2px solid var(--print);outline-offset:2px}
+.gp-head h3,.thanks h3{text-wrap:balance}
+#buyBox{overscroll-behavior:contain}
+button,.key,select{touch-action:manipulation}
+/* fingers: keys and fields at least 44px tall, and fields at 16px so a phone doesn't zoom in on them */
+@media (pointer:coarse){
+  .transport button,.transport select,.transport input[type=number],.mgrid select,.mgrid input[type=number],#keyIn,.player button{min-height:44px}
+  label.key{padding-block:14px}
+  select,input[type=number],input[type=text],textarea{font-size:16px}
+  .x,#buyBox .gp-link{padding:8px 10px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div class="deck">
-  <header class="brand"><span class="logo" aria-hidden="true"><i></i><i></i></span><h1>Lofi Loop Studio</h1><span>beat maker + loop finder + long mix bouncer</span><div class="acct"><button class="x web-only" id="signIn">Sign in</button><span class="badge" id="proState" hidden>free</span><button class="dark" id="buyOpen">Get pro</button><span class="who pf web-only" id="who" hidden><button class="pf-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="your account"><span class="pf-av"></span><span class="pf-tag" hidden>pro</span></button><div class="pf-menu" role="menu" hidden><div class="pf-head"><span class="pf-av"></span><div class="pf-id"><b class="pf-name"></b><span class="pf-mail" id="whoName"></span></div></div><div class="pf-plan"></div><div class="pf-list"><button class="pf-item pf-getpro" type="button" role="menuitem">Get pro</button><button class="pf-item pf-out" id="signOut" type="button" role="menuitem">Sign out</button></div></div></span></div></header>
+  <header class="brand"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect class="lg-tile" x="1" y="1" width="46" height="46" rx="11"/><g class="lg-rec"><g transform="translate(2.4 3.1) scale(.9)"><path class="lg-ring" d="M38.72 15.5A17 17 0 1 1 20.47 7.37"/><path class="lg-ink" d="M27.2 5.9L19.2 1.9 21.6 12.9Z"/><circle class="lg-groove" cx="24" cy="24" r="11.2"/><circle class="lg-ink" cx="24" cy="24" r="7"/><circle class="lg-hole" cx="24" cy="24" r="2"/></g></g></svg><h1>Lofi Loop Studio</h1><span>beat maker + loop finder + long mix bouncer</span><div class="acct"><button class="x web-only" id="signIn">Sign in</button><span class="badge" id="proState" hidden>free</span><button class="dark" id="buyOpen">Get pro</button><span class="who pf web-only" id="who" hidden><button class="pf-btn" type="button" aria-haspopup="true" aria-expanded="false" aria-label="your account"><span class="pf-av"></span><span class="pf-tag" hidden>pro</span></button><div class="pf-menu" role="menu" hidden><div class="pf-head"><span class="pf-av"></span><div class="pf-id"><b class="pf-name"></b><span class="pf-mail" id="whoName"></span></div></div><div class="pf-plan"></div><div class="pf-list"><button class="pf-item pf-getpro" type="button" role="menuitem">Get pro</button><button class="pf-item pf-out" id="signOut" type="button" role="menuitem">Sign out</button></div></div></span></div></header>
 
-  <aside class="side">
+  <aside class="side" aria-label="Tracks and beat maker">
     <div class="drop" id="drop">
       <label class="key dark" for="f" style="text-align:center">Add tracks<input type="file" id="f" accept="audio/*" multiple></label>
       <div class="file" id="fname" role="status" aria-live="polite">loading demo beat…</div>
@@ -486,7 +522,7 @@ body{min-height:100vh;background:radial-gradient(1100px 420px at 50% -120px,rgba
     </div>
   </aside>
 
-  <section class="main">
+  <section class="main" aria-label="Loop">
     <div class="lcd">
       <h2 id="curName">--</h2>
       <div class="stats">
@@ -495,7 +531,7 @@ body{min-height:100vh;background:radial-gradient(1100px 420px at 50% -120px,rgba
         <div><b id="sBars">--</b>bars</div>
         <canvas id="vu" width="144" height="32" aria-hidden="true"></canvas>
       </div>
-      <canvas id="cv" width="1600" height="280" aria-label="waveform with bar grid and selected loop"></canvas>
+      <canvas id="cv" width="1600" height="280" role="img" aria-label="waveform with bar grid and selected loop"></canvas>
     </div>
 
     <div class="transport">
@@ -516,7 +552,7 @@ body{min-height:100vh;background:radial-gradient(1100px 420px at 50% -120px,rgba
     </div>
   </section>
 
-  <section class="bounce">
+  <section class="bounce" aria-label="Bounce">
     <p class="lbl"><span>Bounce</span><span>stretch the loop into a long mix</span></p>
     <div class="grps">
     <div class="grp"><p class="lbl"><span>Length + quality</span></p>
@@ -532,7 +568,7 @@ body{min-height:100vh;background:radial-gradient(1100px 420px at 50% -120px,rgba
     <div class="grp"><p class="lbl"><span>Variation</span><span>hides the repeat</span></p>
     <div class="transport">
       <div class="ctl"><label for="rot">Rotate loops <em class="pro">pro</em></label>
-        <span class="chk"><input type="checkbox" id="rot" checked> switch between the best loop points</span></div>
+        <label class="chk"><input type="checkbox" id="rot" checked> switch between the best loop points</label></div>
       <div class="ctl"><label for="txf">Track blend</label>
         <select id="txf"><option value="0">cut</option><option value="3">3 s</option><option value="6" selected>6 s</option><option value="10">10 s</option></select></div>
       <div class="ctl"><label for="amb">Ambience <em class="pro">pro</em></label>
@@ -559,7 +595,7 @@ body{min-height:100vh;background:radial-gradient(1100px 420px at 50% -120px,rgba
     </div></div>
     </div>
     <div class="cover" id="coverRow" hidden>
-      <canvas id="covPrev" width="480" height="270" aria-label="video cover preview"></canvas>
+      <canvas id="covPrev" width="480" height="270" role="img" aria-label="video cover preview"></canvas>
       <div class="ctl" style="gap:10px;min-width:0">
         <label class="key" for="cov" style="align-self:start">Choose cover image<input type="file" id="cov" accept="image/*"></label>
         <span class="file" id="covName">no image, a plain cover with the mix title is used</span>
@@ -569,7 +605,7 @@ body{min-height:100vh;background:radial-gradient(1100px 420px at 50% -120px,rgba
           <select id="covMove"><option value="still" selected>still image (smallest, fastest)</option><option value="zoom">slow zoom</option><option value="rain">falling rain</option><option value="zoom+rain">slow zoom + falling rain</option></select></div>
         <div class="ctl"><label for="covTitle">Title on video (optional) · enter = new line</label><textarea id="covTitle" rows="2" placeholder="e.g. floating in the clouds&#10;3 hour lofi" maxlength="180"></textarea></div>
         <button class="x" id="covClear" style="align-self:start">remove image</button>
-        <p class="note">Video is always 1920 x 1080 (the YouTube standard). A still image is 1 frame per second, so it stays small and renders fast; motion makes the file several times bigger and the bounce slower. An image of another shape is either cropped from the center or shown whole, as chosen above.</p>
+        <p class="note">Video is always 1920 × 1080 (the YouTube standard). A still image is 1 frame per second, so it stays small and renders fast; motion makes the file several times bigger and the bounce slower. An image of another shape is either cropped from the center or shown whole, as chosen above.</p>
       </div>
     </div>
     <div class="transport">
@@ -623,12 +659,12 @@ body{min-height:100vh;background:radial-gradient(1100px 420px at 50% -120px,rgba
         <div class="ctl" style="flex:1;min-width:220px"><label for="keyIn">License key</label><input type="text" id="keyIn" placeholder="paste your key" autocomplete="off" spellcheck="false"></div>
         <button id="activate">Activate</button>
       </div>
-      <span id="keyMsg" class="msg"></span>
+      <span id="keyMsg" class="msg" role="status"></span>
       <p class="note ext-only">Pay by card through Stripe. Your key is shown right after payment: paste it here and press Activate. One key works on one browser at a time.</p>
     </div>
     </div></dialog>
     <p class="note web-only" id="proAcct" hidden>Pro is on your account (<span id="proAcctMail"></span>). Sign in on any browser to use it.</p>
-    <p class="note" id="proDone" hidden>Pro is active on this browser (key <span id="proKey"></span>). <button class="x" id="deact">remove key</button> <button class="x web-only" id="keepOnAcct">sign in to keep it on any browser</button> <span id="deactMsg" class="msg"></span></p>
+    <p class="note" id="proDone" hidden>Pro is active on this browser (key <span id="proKey"></span>). <button class="x" id="deact">remove key</button> <button class="x web-only" id="keepOnAcct">sign in to keep it on any browser</button> <span id="deactMsg" class="msg" role="status"></span></p>
   </section>
 </div>
 
